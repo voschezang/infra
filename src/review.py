@@ -8,20 +8,20 @@ from repository import Repository, RepositoryError
 
 class Review(Repository):
     def __init__(self):
-        self.reviews = {}
+        self.data = {}
 
     def list(self) -> List[int]:
-        return list(self.reviews.keys())
+        return list(self.data.keys())
 
     def read(self, i: int):
         try:
-            return self.reviews[i]
+            return self.data[i]
         except KeyError:
             raise RepositoryError(f'Review {i} not found')
 
     def write(self, i: int, data: str):
         # write or update
-        self.reviews[i] = data
+        self.data[i] = data
 
     @property
     def tools(self):
