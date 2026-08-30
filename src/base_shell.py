@@ -135,15 +135,17 @@ class BaseShell(Cmd):
         text, line, begidx, endidx = args
 
         try:
-            # remove the last command prefix to obtain the leading args
-            line = line[:begidx]
-
+            x = parse_args(line)
             match parse_args(line):
-                case [_command]:
-                    path = self.path
-                case [_command, *paths]:
-                    # focus on completing the last argument
-                    path = self.path + paths[-1]
+                case [[*path, '']]:
+                    path = self.path + path
+                    self.mutate_path(path)
+                # case [[*path, _]]:
+                #     path = self.path + path
+                #     self.mutate_path(path)
+                case [*_, [*path, _]]:
+                    path = self.path + path
+                    self.mutate_path(path)
                 case _:
                     path = self.path
 
@@ -154,7 +156,7 @@ class BaseShell(Cmd):
             return []
 
         if text:
-            return [item for item in dirs if item.startswith(text)]
+            return [item for item in dirs if item.startswith(text) and item != text]
 
         return dirs
 
@@ -164,12 +166,14 @@ def parse_args(line: str) -> list[list[str]]:
     E.g.
     - list this/directory and/this/one
     """
-    # format: word [word ...]
-    words = r'[\w\-\.@]+(\s+[\w\-\.@]+)*'
-    lines = line.strip().split()
+    if '\n' in line:
+        raise ShellError(f'Syntax error: multiple lines: {line}')
 
-    if lines == []:
-        return []
+    lines = line.split()
+
+    if line and line[-1] == ' ':
+        # add sentinel to indicate that the last command was ended
+        lines += ['']
 
     return [parse_path(line) for line in lines]
 
@@ -181,7 +185,7 @@ def parse_path(line: str) -> list[str]:
     - users/First.Second@company.com
     """
     words = r'[\w/\-\.@]+'
-    lines = line.strip().split()
+    lines = line.split()
 
     match lines:
         case []:

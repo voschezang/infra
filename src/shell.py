@@ -8,8 +8,8 @@ ENVS = ['dev', 'test', 'acc', 'prod']
 OK = '✓'
 
 vms = {'api': [f'vm00{i}' for i in range(6)],
-       'core': [f'vm00{i}' for i in range(4)],
-       'db': [f'vm00{i}' for i in range(2)],
+       'core': [f'vm00{i}' for i in range(6, 6+4)],
+       'db': [f'vm00{i}' for i in range(6+4+2, 6+4+2+2)],
        }
 
 
@@ -65,10 +65,10 @@ class Shell(BaseShell):
     def list_dirs(self, path: list[str]) -> list[str]:
         """List directories
         Path must be one of:
-        - [] 
-        - [ENV] 
+        - []
+        - [ENV]
         - [ENV, *]
-        where ENV is dev, test, acc or prod 
+        where ENV is dev, test, acc or prod
         """
         match path:
             case []:

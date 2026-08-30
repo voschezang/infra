@@ -1,7 +1,7 @@
 from pytest import raises
 
 from base_shell import PROMPT
-from shell import ENVS, OK, Shell, ShellError, env_status, parse_env, show_cluster
+from shell import ENVS, OK, Shell, ShellError, env_status, parse_env, show_cluster, vms
 
 
 def test_shell():
@@ -97,6 +97,17 @@ def test_completedefault_envs():
     shell.do_cd('dev')
     assert shell.completedefault(*args) == ['users', 'vms']
     assert shell.completedefault('user', 'user', 0, 4) == ['users']
+
+
+def test_completedefault_multiple_args():
+    shell = Shell()
+    assert shell.completedefault('', 'list dev ', 9, 9) == ENVS
+    assert shell.completedefault('te', 'list dev te', 9, 11) == ['test']
+
+    assert shell.completedefault('user',
+                                 'list dev/users test/user', 20, 24) == ['users']
+    assert shell.completedefault('users',
+                                 'list dev/users test/users', 20, 25) == []
 
 
 def test_do_show():

@@ -22,13 +22,37 @@ def test_completedefault():
     with patch.object(shell, 'list_dirs', return_value=directories, autospec=True):
 
         assert shell.completedefault(*args) == ['hello']
-        assert shell.completedefault('he', 'bye he', 4, 6) == ['hello']
-        assert shell.completedefault('bye', 'bye ', 0, 2) == []
-        assert shell.completedefault('hel', 'bye bye hel ', 8, 11) == ['hello']
-        assert shell.completedefault('bye', 'bye bye hel ', 8, 11) == []
+        assert shell.completedefault('he', 'bye/he', 4, 6) == ['hello']
+        assert shell.completedefault('bye', 'bye', 0, 3) == []
+        assert shell.completedefault('hel', 'bye/bye/hel', 8, 11) == ['hello']
 
-        assert shell.completedefault('h', 'one/two/h', 8, 8) == ['hello']
-        assert shell.completedefault('3', 'one/two/t', 8, 8) == []
+        assert shell.completedefault('h', 'one/two h', 8, 9) == ['hello']
+        assert shell.completedefault('3', 'one/two t', 8, 9) == []
+
+
+def test_completedefault_conditional():
+    shell = BaseShell()
+
+    mapping = {'dev': ['vm1', 'vm2']}
+
+    # dummy implementation to test conditional behaviour
+    def list_dirs(path: list[str]) -> list[str]:
+
+        if not path:
+            return list(mapping.keys())
+
+        return mapping.get(path[0], [])
+
+    shell.list_dirs = list_dirs
+
+    args = ('', '', 0, 0)
+    assert shell.completedefault(*args) == ['dev']
+    assert shell.completedefault('de', 'de', 0, 2) == ['dev']
+    assert shell.completedefault('', 'dev/', 4, 5) == mapping['dev']
+    assert shell.completedefault('vm', 'dev/vm', 4, 6) == mapping['dev']
+
+    assert shell.completedefault('pr', 'pr', 0, 3) == []
+    assert shell.completedefault('', 'prod/', 5, 6) == []
 
 
 def test_do_cd():
