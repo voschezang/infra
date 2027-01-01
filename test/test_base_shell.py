@@ -108,3 +108,19 @@ def test_parse_args():
     assert parse_args('a b 2') == [['a'], ['b'], ['2']]
     assert parse_args('a/b/c') == [['a', 'b', 'c']]
     assert parse_args('a/b/c def') == [['a', 'b', 'c'], ['def']]
+
+
+def test_mutate_path():
+    shell = BaseShell()
+
+    path = ['dev', '..']
+    shell.mutate_path(path)
+    assert path == []
+
+    path = ['..', 'dev']
+    with raises(ShellError):
+        shell.mutate_path(path)
+
+    path = ['dev', 'vm1']
+    shell.mutate_path(path)
+    assert path == ['dev', 'vm1']

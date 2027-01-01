@@ -135,14 +135,10 @@ class BaseShell(Cmd):
         text, line, begidx, endidx = args
 
         try:
-            x = parse_args(line)
             match parse_args(line):
                 case [[*path, '']]:
                     path = self.path + path
                     self.mutate_path(path)
-                # case [[*path, _]]:
-                #     path = self.path + path
-                #     self.mutate_path(path)
                 case [*_, [*path, _]]:
                     path = self.path + path
                     self.mutate_path(path)
