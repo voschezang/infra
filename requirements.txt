@@ -1,1 +1,5 @@
+langchain
+langchain-ollama
+langfuse
+langgraph
 tabulate
